@@ -35,4 +35,8 @@ export default {
     const chemin = categorieId ? `/plats?categorie=${categorieId}` : '/plats';
     return requete(chemin);
   },
+
+  getPlat(id) {
+    return requete(`/plats/${id}`);
+  },
 };
