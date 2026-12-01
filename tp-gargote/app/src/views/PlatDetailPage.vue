@@ -32,6 +32,10 @@
             <strong>{{ formatAriary(plat.prix) }}</strong>
           </ion-text>
           <ion-badge v-if="!plat.disponible" color="medium" class="ion-mt-1">Épuisé</ion-badge>
+          <!-- 4. Bouton Ajouter au panier -->
+          <ion-button expand="block" class="ion-mt-2" :disabled="!plat.disponible" @click="ajouterEtRetourner">
+            Ajouter au panier
+          </ion-button>
         </ion-card-content>
       </ion-card>
     </ion-content>
@@ -41,14 +45,20 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { useIonRouter } from '@ionic/vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonBackButton, IonSpinner, IonText, IonButton,
   IonCard, IonCardHeader, IonCardSubtitle, IonCardTitle,
   IonCardContent, IonBadge,
 } from '@ionic/vue';
+import { toastController } from '@ionic/vue';
+import { usePanier } from '@/composables/usePanier';
 import api from '@/services/api';
 import { formatAriary } from '@/utils/format';
+
+const { ajouter } = usePanier();
+const ionRouter = useIonRouter();
 
 const route = useRoute();
 const plat = ref(null);
@@ -70,6 +80,19 @@ async function charger() {
   } finally {
     chargement.value = false;
   }
+}
+
+async function ajouterEtRetourner() {
+  if (!plat.value?.disponible) return;
+  ajouter(plat.value);
+  const toast = await toastController.create({
+    message: `${plat.value.nom} ajouté au panier`,
+    duration: 1500,
+    position: 'top',
+    color: 'secondary',
+  });
+  await toast.present();
+  ionRouter.back();
 }
 
 onMounted(charger);

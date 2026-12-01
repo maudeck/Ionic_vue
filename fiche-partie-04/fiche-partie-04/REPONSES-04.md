@@ -1,7 +1,7 @@
 # Réponses — TP Gargote Mobile, partie 1 : Ionic et Vue
 
-Nom et prénom :
-Groupe :
+Nom et prénom : CHAN KAN Maude
+Groupe :DLA P1 
 
 Répondez en quelques phrases, avec vos mots. Quand une question demande ce que
 vous avez observé, décrivez ce que vous avez réellement vu à l'écran ou dans la console.

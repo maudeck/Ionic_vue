@@ -62,6 +62,11 @@
             <!-- 4.2 Badge Épuisé -->
             <ion-badge v-if="!plat.disponible" color="medium" class="ion-mt-1">Épuisé</ion-badge>
           </ion-label>
+          <!-- 3. Bouton d'ajout au panier -->
+          <ion-button slot="end" fill="clear" :disabled="!plat.disponible"
+                      @click.stop.prevent="ajouterAuPanier(plat)">
+            <ion-icon slot="icon-only" :icon="addCircleOutline" />
+          </ion-button>
         </ion-item>
 
         <!-- Message si aucun plat ne correspond -->
@@ -79,10 +84,15 @@ import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
   IonList, IonItem, IonLabel, IonSpinner, IonText, IonButton,
   IonSearchbar, IonSegment, IonSegmentButton, IonBadge,
-  IonRefresher, IonRefresherContent,
+  IonRefresher, IonRefresherContent, IonIcon,
 } from '@ionic/vue';
+import { addCircleOutline } from 'ionicons/icons';
+import { toastController } from '@ionic/vue';
+import { usePanier } from '@/composables/usePanier';
 import api from '@/services/api';
 import { formatAriary } from '@/utils/format';
+
+const { ajouter } = usePanier();
 
 const plats = ref([]);
 const categories = ref([]);
@@ -124,6 +134,18 @@ async function charger() {
 async function rafraichir(event) {
   await charger();
   event.target.complete(); // arrête l'animation
+}
+
+// 3. Ajouter au panier + toast
+async function ajouterAuPanier(plat) {
+  ajouter(plat);
+  const toast = await toastController.create({
+    message: `${plat.nom} ajouté au panier`,
+    duration: 1500,
+    position: 'top',
+    color: 'secondary',
+  });
+  await toast.present();
 }
 
 onMounted(async () => {
