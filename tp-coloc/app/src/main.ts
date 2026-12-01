@@ -2,7 +2,7 @@ import { createApp } from 'vue';
 import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
-import { restaurerPanier } from '@/composables/usePanier';
+import { restaurerMesTaches } from '@/composables/usePanier';
 import { restaurerFavoris } from '@/composables/useFavoris';
 
 /* CSS indispensable au fonctionnement des composants Ionic */
@@ -27,6 +27,6 @@ const app = createApp(App)
   .use(router);    // active la navigation
 
 // On attend que le routeur soit prêt ET que les données persistées soient restaurées
-Promise.all([router.isReady(), restaurerPanier(), restaurerFavoris()]).then(() => {
+Promise.all([router.isReady(), restaurerMesTaches(), restaurerFavoris()]).then(() => {
   app.mount('#app');
 });
