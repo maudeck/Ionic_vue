@@ -32,7 +32,7 @@
               {{ cmd.lignes.map(l => `${l.quantite} × ${l.nom}`).join(', ') }}
             </p>
             <p class="ion-text-end">
-              <strong>{{ formatAriary(cmd.total) }}</strong>
+              <strong>{{ formatAriary(Number(cmd.total)) }}</strong>
             </p>
           </ion-label>
         </ion-item>
@@ -41,9 +41,10 @@
   </ion-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { onIonViewWillEnter } from '@ionic/vue';
+import type { RefresherCustomEvent } from '@ionic/vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
   IonList, IonItem, IonLabel, IonSpinner, IonBadge,
@@ -52,11 +53,12 @@ import {
 import { receiptOutline } from 'ionicons/icons';
 import api from '@/services/api';
 import { formatAriary, formatDate } from '@/utils/format';
+import type { Commande, StatutCommande } from '@/types/gargote';
 
-const commandes = ref([]);
+const commandes = ref<Commande[]>([]);
 const chargement = ref(true);
 
-function couleurStatut(statut) {
+function couleurStatut(statut: StatutCommande): string {
   switch (statut) {
     case 'en_attente': return 'warning';
     case 'en_preparation': return 'primary';
@@ -78,7 +80,7 @@ async function charger() {
   }
 }
 
-async function rafraichir(event) {
+async function rafraichir(event: RefresherCustomEvent) {
   await charger();
   event.target.complete();
 }

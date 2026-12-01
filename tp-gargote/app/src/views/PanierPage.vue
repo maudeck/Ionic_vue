@@ -28,7 +28,7 @@
           <ion-item v-for="ligne in lignes" :key="ligne.plat.id">
             <ion-label>
               <h2>{{ ligne.plat.nom }}</h2>
-              <p>{{ formatAriary(ligne.plat.prix) }} × {{ ligne.quantite }}</p>
+              <p>{{ formatAriary(Number(ligne.plat.prix)) }} × {{ ligne.quantite }}</p>
             </ion-label>
             <ion-button slot="end" fill="clear" @click="changerQuantite(ligne.plat.id, -1)">
               <ion-icon slot="icon-only" :icon="removeCircleOutline" />
@@ -75,7 +75,7 @@
   </ion-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
@@ -85,7 +85,7 @@ import { restaurantOutline, cartOutline, addCircleOutline, removeCircleOutline, 
 import { alertController, loadingController, toastController } from '@ionic/vue';
 import { useIonRouter } from '@ionic/vue';
 import { usePanier } from '@/composables/usePanier';
-import api from '@/services/api';
+import api, { ErreurApi } from '@/services/api';
 import { formatAriary } from '@/utils/format';
 
 const { lignes, changerQuantite, vider, nombreArticles, total } = usePanier();
@@ -120,7 +120,7 @@ async function confirmer() {
   if (role === 'confirm') await envoyer(tableNum);
 }
 
-async function envoyer(tableNum) {
+async function envoyer(tableNum: number) {
   const loading = await loadingController.create({
     message: 'Envoi de la commande...',
     spinner: 'crescent',
@@ -146,11 +146,11 @@ async function envoyer(tableNum) {
     await toast.present();
     ionRouter.navigate('/tabs/commandes', 'forward', 'replace');
   } catch (e) {
-    if (e.statut === 422 && e.details?.table) {
+    if (e instanceof ErreurApi && e.statut === 422 && e.details?.table) {
       erreurTable.value = e.details.table;
     } else {
       const toast = await toastController.create({
-        message: e.message,
+        message: e instanceof Error ? e.message : 'Erreur inconnue',
         duration: 3000,
         position: 'top',
         color: 'danger',

@@ -57,7 +57,7 @@
             <!-- 4.1 Description et prix -->
             <p v-if="plat.description">{{ plat.description }}</p>
             <ion-text color="primary">
-              <strong>{{ formatAriary(plat.prix) }}</strong>
+              <strong>{{ formatAriary(Number(plat.prix)) }}</strong>
             </ion-text>
             <!-- 4.2 Badge Épuisé -->
             <ion-badge v-if="!plat.disponible" color="medium" class="ion-mt-1">Épuisé</ion-badge>
@@ -78,8 +78,9 @@
   </ion-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import type { RefresherCustomEvent } from '@ionic/vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
   IonList, IonItem, IonLabel, IonSpinner, IonText, IonButton,
@@ -91,13 +92,14 @@ import { toastController } from '@ionic/vue';
 import { usePanier } from '@/composables/usePanier';
 import api from '@/services/api';
 import { formatAriary } from '@/utils/format';
+import type { Plat, Categorie } from '@/types/gargote';
 
 const { ajouter } = usePanier();
 
-const plats = ref([]);
-const categories = ref([]);
+const plats = ref<Plat[]>([]);
+const categories = ref<Categorie[]>([]);
 const chargement = ref(true);
-const erreur = ref(null);
+const erreur = ref<string | null>(null);
 const recherche = ref('');
 const categorieChoisie = ref('toutes');
 
@@ -120,7 +122,7 @@ async function charger() {
   chargement.value = true;
   erreur.value = null;
   try {
-    const categorieId = categorieChoisie.value === 'toutes' ? null : categorieChoisie.value;
+    const categorieId = categorieChoisie.value === 'toutes' ? null : Number(categorieChoisie.value);
     plats.value = await api.getPlats(categorieId);
   } catch (e) {
     erreur.value = "Impossible de joindre l'API. Est-elle lancée ?";
@@ -131,13 +133,13 @@ async function charger() {
 }
 
 // 4.5 Tirer pour rafraîchir
-async function rafraichir(event) {
+async function rafraichir(event: RefresherCustomEvent) {
   await charger();
   event.target.complete(); // arrête l'animation
 }
 
 // 3. Ajouter au panier + toast
-async function ajouterAuPanier(plat) {
+async function ajouterAuPanier(plat: Plat) {
   ajouter(plat);
   const toast = await toastController.create({
     message: `${plat.nom} ajouté au panier`,

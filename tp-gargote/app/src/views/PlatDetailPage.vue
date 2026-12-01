@@ -23,17 +23,17 @@
 
       <ion-card v-else>
         <ion-card-header>
-          <ion-card-subtitle>{{ plat.categorie?.nom }}</ion-card-subtitle>
-          <ion-card-title>{{ plat.nom }}</ion-card-title>
+          <ion-card-subtitle>{{ plat?.categorie?.nom }}</ion-card-subtitle>
+          <ion-card-title>{{ plat?.nom }}</ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          <p v-if="plat.description">{{ plat.description }}</p>
+          <p v-if="plat?.description">{{ plat.description }}</p>
           <ion-text color="primary">
-            <strong>{{ formatAriary(plat.prix) }}</strong>
+            <strong>{{ formatAriary(Number(plat?.prix)) }}</strong>
           </ion-text>
-          <ion-badge v-if="!plat.disponible" color="medium" class="ion-mt-1">Épuisé</ion-badge>
+          <ion-badge v-if="!plat?.disponible" color="medium" class="ion-mt-1">Épuisé</ion-badge>
           <!-- 4. Bouton Ajouter au panier -->
-          <ion-button expand="block" class="ion-mt-2" :disabled="!plat.disponible" @click="ajouterEtRetourner">
+          <ion-button expand="block" class="ion-mt-2" :disabled="!plat?.disponible" @click="ajouterEtRetourner">
             Ajouter au panier
           </ion-button>
         </ion-card-content>
@@ -42,7 +42,7 @@
   </ion-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useIonRouter } from '@ionic/vue';
@@ -54,24 +54,26 @@ import {
 } from '@ionic/vue';
 import { toastController } from '@ionic/vue';
 import { usePanier } from '@/composables/usePanier';
-import api from '@/services/api';
+import api, { ErreurApi } from '@/services/api';
 import { formatAriary } from '@/utils/format';
+import type { Plat } from '@/types/gargote';
 
 const { ajouter } = usePanier();
 const ionRouter = useIonRouter();
 
 const route = useRoute();
-const plat = ref(null);
+const plat = ref<Plat | null>(null);
 const chargement = ref(true);
-const erreur = ref(null);
+const erreur = ref<string | null>(null);
 
 async function charger() {
   chargement.value = true;
   erreur.value = null;
   try {
-    plat.value = await api.getPlat(route.params.id);
+    const id = Number(route.params.id);
+    plat.value = await api.getPlat(id);
   } catch (e) {
-    if (e.statut === 404) {
+    if (e instanceof ErreurApi && e.statut === 404) {
       erreur.value = 'Ce plat n\'existe pas.';
     } else {
       erreur.value = "Impossible de joindre l'API. Est-elle lancée ?";

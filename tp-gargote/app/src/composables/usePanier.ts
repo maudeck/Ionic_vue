@@ -1,10 +1,11 @@
 import { ref, computed } from 'vue';
+import type { Plat, LignePanier } from '@/types/gargote';
 
 // Déclaré EN DEHORS de la fonction : un seul panier pour toute l'application
-const lignes = ref([]); // chaque ligne : { plat, quantite }
+const lignes = ref<LignePanier[]>([]); // chaque ligne : { plat, quantite }
 
 export function usePanier() {
-  function ajouter(plat) {
+  function ajouter(plat: Plat) {
     const existante = lignes.value.find(l => l.plat.id === plat.id);
     if (existante) {
       existante.quantite += 1;
@@ -13,7 +14,7 @@ export function usePanier() {
     }
   }
 
-  function changerQuantite(platId, delta) {
+  function changerQuantite(platId: number, delta: number) {
     const index = lignes.value.findIndex(l => l.plat.id === platId);
     if (index === -1) return;
     const nouvelleQuantite = lignes.value[index].quantite + delta;
